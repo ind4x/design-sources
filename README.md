@@ -1,103 +1,64 @@
 # design-sources
 
-`design-sources` is a standalone AI agent skill that provides a curated web design reference directory and pre-design sourcing workflow for layouts, typography, micro-interactions, photography, textured surfaces, icons, and color systems.
+A skill that tells an AI coding agent where to look before it designs a web interface. It maps a project type to a short list of vetted galleries, font foundries, motion libraries, image sources, icon sets, and color tools, so the agent stops falling back on generic defaults.
 
-Rather than relying on generic model defaults or dumping uncontextualized bookmarks into a prompt, `design-sources` routes each design need by project archetype, integrates with the A1 Gallery MCP server for measured token extraction, and enforces strict scope boundaries so creative assets never pollute functional product interfaces.
-
----
-
-## Core Features
-
-- **Archetype-Based Routing:** Maps functional SaaS/dashboard work and expressive marketing/editorial sites to distinct, appropriate reference sources.
-- **Curated Multi-Domain Directory:** Covers layout galleries, open-source typography foundries, motion and easing libraries, royalty-free imagery, textured gradients, icon systems, and color contrast tools.
-- **A1 Gallery MCP Workflow:** Documents how to connect and query the A1 Gallery Streamable HTTP MCP endpoint to pull measured type scales, spacing quartiles, and color palettes directly into coding agents.
-- **Anti-Slop Guardrails:** Keeps decorative assets (such as textured gradients and experimental display glyphs) strictly scoped to landing pages and brand surfaces, preserving clean composition with `unslop-ai-design`.
+It covers discovery only. Cleaning up the result is left to `unslop-ai-design`.
 
 ---
 
-## Workflow Architecture
+## When to use it
 
-`design-sources` sits at the front of the frontend design pipeline, feeding verified references and tokens into implementation and audit skills:
+Ask your agent to use `design-sources` at the start of a new site, landing page, or redesign, before any component code exists. The skill first classifies the project:
+
+- **Functional product UI** (SaaS, dashboards): it points at product-pattern sources such as Mobbin, Refero, A1 Gallery, 60 FPS, Lucide, and Fontshare. It keeps decorative sources (Grainient gradients, Generative Fonts display glyphs, Lummi stock imagery) out of operational screens.
+- **Expressive sites** (landing pages, portfolios, editorial): it also allows expressive typography, editorial photography, and textured gradients, limited to hero or brand moments.
+
+Across both, it asks you to commit to one icon family and at most two font families.
+
+---
+
+## What is inside
+
+Everything lives in [SKILL.md](SKILL.md): a routing matrix, a catalog of sources in six groups, and three workflows.
+
+| Group | Sources |
+| :--- | :--- |
+| Layout and inspiration | A1 Gallery (with MCP), Godly, Minimal Gallery, SiteInspire, Mobbin, Refero, Cosmos |
+| Typography | Generative Fonts, Fontshare, UNCUT.wtf, Velvetyne, Collletttivo, Fonts In Use, Typewolf |
+| Motion and easing | 60 FPS, Easings.net, Codrops, Hover States |
+| Photography and surfaces | Lummi, Grainient, Unsplash |
+| Icons and brand SVGs | Lucide, Phosphor Icons, SVGL |
+| Color and contrast | Sanzo Wada Dictionary, Realtime Colors, Adobe Color |
+
+The three workflows in `SKILL.md`:
+
+- **Workflow A:** live reference extraction through the A1 Gallery MCP endpoint (`https://www.a1.gallery/api/mcp`) to pull measured layout tokens.
+- **Workflow B:** pre-design discovery without MCP, picking a minimal kit of layout direction, font pairing, icon family, palette, and motion curves.
+- **Workflow C:** composing this skill with build and audit skills.
 
 ```text
-[ Project Brief ]
-        │
-        ▼
-┌──────────────────────────────┐
-│        design-sources        │  <- Classify archetype, route sources, extract tokens
-└──────────────┬───────────────┘
-               │
-               ▼
-┌──────────────────────────────┐
-│  opendesign / impeccable /   │  <- Build interface with verified typography,
-│       ui-ux-pro-max          │     icons, palette, and motion curves
-└──────────────┬───────────────┘
-               │
-               ▼
-┌──────────────────────────────┐
-│       unslop-ai-design       │  <- Strip decorative clutter and harden UI states
-└──────────────┬───────────────┘
-               │
-               ▼
-[ Production-Ready Interface ]
-```
-
-1. **Archetype Isolation:** Functional product interfaces pull from product pattern archives (Mobbin, Refero, 60 FPS) rather than decorative showcases.
-2. **Single-Family Discipline:** Every project commits to one icon family, at most two font families, and one verified color palette before component authoring begins.
-3. **Composable Pipeline:** Keeping discovery separate from refactoring prevents decorative inspiration sources from diluting strict anti-slop rules.
-
----
-
-## Source Matrix
-
-The skill organizes verified design resources into six operational domains:
-
-| Domain | Included Sources | Primary Role |
-| :--- | :--- | :--- |
-| **Layout & Inspiration** | A1 Gallery (with MCP), Godly, Minimal Gallery, SiteInspire, Mobbin, Refero, Cosmos | Full-page structure, product flows, section cadence, and moodboarding |
-| **Typography & Foundries** | Generative Fonts, Fontshare, UNCUT.wtf, Velvetyne, Collletttivo, Fonts In Use, Typewolf | Commercial-grade UI fonts, expressive display glyphs, and real-world pairings |
-| **Motion & Easing** | 60 FPS, Easings.net, Codrops, Hover States | Production micro-interactions, cubic-bezier curves, and interactive demos |
-| **Photography & Surfaces** | Lummi, Grainient, Unsplash | Curated photography and intentional textured gradient canvases |
-| **Icons & Brand SVGs** | Lucide, Phosphor Icons, SVGL | Unified stroke/weight UI icon families and optimized tech brand vectors |
-| **Color & Contrast** | Sanzō Wada Dictionary, Realtime Colors, Adobe Color | Harmonious palettes verified for WCAG AA/AAA contrast in context |
-
----
-
-## Repository Structure
-
-The repository is organized into the following layout:
-
-```text
-design-sources/
-├── SKILL.md            # Core agent skill instructions, routing matrix, and workflows
-├── README.md           # Repository overview, architecture, and installation guide
-├── LICENSE             # MIT License
-└── .gitignore          # Standard OS and editor ignore rules
+project brief
+    -> design-sources        (classify, route sources, extract tokens)
+    -> opendesign / impeccable / ui-ux-pro-max   (build)
+    -> unslop-ai-design      (audit and harden)
 ```
 
 ---
 
-## Installation
+## Install
 
-### Prerequisites
+Requires Git and an agent that reads `SKILL.md` skill directories.
 
-- Git
-- An AI coding agent supporting `SKILL.md` directories (Antigravity, Claude Code, or compatible clients)
-
-### Global Antigravity & Multi-Model Setup
-
-Clone the repository and symlink it into your shared skills directory:
+Global, for Antigravity, using a shared skills folder (adjust paths to your setup):
 
 ```bash
 git clone https://github.com/ind4x/design-sources.git ~/Projects/agents/design-repos/design-sources
 ln -s ../design-repos/design-sources ~/Projects/agents/skills/design-sources
 ```
 
-If your model skill folders (`~/.gemini/config/skills`, `~/.agents/skills`, `~/.claude/skills`) point to `~/Projects/agents/skills`, the skill becomes available across all models automatically.
+This works for every model whose skill folder (`~/.gemini/config/skills`, `~/.agents/skills`, `~/.claude/skills`) points at `~/Projects/agents/skills`.
 
-### Workspace-Only Setup
-
-To install the skill only for a single repository:
+For a single project:
 
 ```bash
 git clone https://github.com/ind4x/design-sources.git .agents/skills/design-sources
@@ -105,30 +66,30 @@ git clone https://github.com/ind4x/design-sources.git .agents/skills/design-sour
 
 ---
 
-## Skill Workflow
+## Repository layout
 
-Use `design-sources` before scaffolding a new web project or redesign:
-
-### 1. Trigger Discovery
-
-Ask your agent to plan the visual direction using `design-sources` for your target archetype (for example, a minimal developer landing page or a data-dense SaaS dashboard).
-
-### 2. Extract References and Tokens
-
-If the A1 Gallery MCP server (`https://www.a1.gallery/api/mcp`) is configured, the agent queries measured layout tokens directly. Otherwise, it selects a minimal kit covering layout direction, font pairing, icon family, color palette, and motion curves.
-
-### 3. Hand Off to Implementation and Audit
-
-Build the UI using the chosen tokens, then run `unslop-ai-design` to verify hierarchy, contrast, spacing, and interactive states.
+```text
+design-sources/
+├── SKILL.md     # routing matrix, source catalog, workflows
+├── README.md
+├── LICENSE      # MIT
+└── .gitignore
+```
 
 ---
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+MIT. See [LICENSE](LICENSE).
 
 ---
 
 ## Author
 
-- **Author:** Youssef Fellah ([ind4x_](https://github.com/ind4x))
+Youssef Fellah (ind4x_): https://github.com/ind4x
+
+---
+
+## Collaborators
+
+There are no external collaborators yet. Issues and pull requests are welcome.
